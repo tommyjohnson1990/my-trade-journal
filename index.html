@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -917,6 +917,59 @@
   .import-row-skip { opacity: 0.45; }
   .import-row-open { font-style: italic; }
 
+  /* ── Media Attachments ── */
+  .media-section { margin-top: 10px; }
+  .media-section-label { font-size: 11px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+  .media-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+  .media-thumb {
+    position: relative; width: 110px; height: 82px;
+    border-radius: 6px; overflow: hidden;
+    border: 1px solid var(--border); cursor: pointer;
+    background: var(--bg);
+    flex-shrink: 0;
+  }
+  .media-thumb img, .media-thumb video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .media-thumb-del {
+    position: absolute; top: 3px; right: 3px;
+    background: rgba(0,0,0,0.65); border: none; border-radius: 3px;
+    color: #fff; cursor: pointer; padding: 2px 5px;
+    font-size: 11px; line-height: 1; opacity: 0; transition: opacity 0.15s;
+  }
+  .media-thumb:hover .media-thumb-del { opacity: 1; }
+  .media-type-badge {
+    position: absolute; bottom: 3px; left: 3px;
+    background: rgba(0,0,0,0.65); border-radius: 3px;
+    color: #fff; font-size: 9px; font-weight: 700; padding: 1px 5px;
+    letter-spacing: 0.3px; text-transform: uppercase;
+  }
+  .media-upload-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 12px; border-radius: 6px;
+    border: 1px dashed var(--border); background: transparent;
+    color: var(--text2); cursor: pointer; font-size: 12px;
+    font-family: inherit; transition: all 0.15s;
+  }
+  .media-upload-btn:hover { border-color: var(--blue); color: var(--blue); background: rgba(88,166,255,0.05); }
+  .media-upload-btn svg { width: 13px; height: 13px; }
+  /* Lightbox */
+  #media-lightbox {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.92);
+    z-index: 9000; display: none; align-items: center; justify-content: center;
+    cursor: zoom-out;
+  }
+  #media-lightbox.open { display: flex; }
+  #media-lightbox img, #media-lightbox video {
+    max-width: 94vw; max-height: 92vh;
+    border-radius: 8px; object-fit: contain;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.6);
+  }
+  #media-lightbox-close {
+    position: absolute; top: 18px; right: 22px;
+    background: none; border: none; color: #fff;
+    font-size: 28px; cursor: pointer; line-height: 1; opacity: 0.8;
+  }
+  #media-lightbox-close:hover { opacity: 1; }
+
   /* Responsive */
   @media (max-width: 900px) {
     :root { --sidebar-w: 56px; }
@@ -942,44 +995,10 @@
       </div>
     </div>
 
-    <div class="sidebar-section-label">Journal</div>
     <nav>
       <a class="nav-item active" data-section="daily" href="#">
         <i data-lucide="book-open"></i><span>Daily Journal</span>
       </a>
-      <a class="nav-item" data-section="weekly" href="#">
-        <i data-lucide="calendar-days"></i><span>Weekly Review</span>
-      </a>
-      <a class="nav-item" data-section="monthly" href="#">
-        <i data-lucide="calendar-range"></i><span>Monthly Review</span>
-      </a>
-    </nav>
-
-    <div class="sidebar-section-label">Strategy</div>
-    <nav>
-      <a class="nav-item" data-section="playbook" href="#">
-        <i data-lucide="layers"></i><span>Setup Playbook</span>
-      </a>
-      <a class="nav-item" data-section="behavioral" href="#">
-        <i data-lucide="activity"></i><span>Behavioral Tracker</span>
-      </a>
-    </nav>
-
-    <div class="sidebar-section-label">Risk & Edge</div>
-    <nav>
-      <a class="nav-item" data-section="risk" href="#">
-        <i data-lucide="shield-alert"></i><span>Risk Dashboard</span>
-      </a>
-      <a class="nav-item" data-section="emotions" href="#">
-        <i data-lucide="brain"></i><span>Emotional Triggers</span>
-      </a>
-      <a class="nav-item" data-section="checklist" href="#">
-        <i data-lucide="check-square"></i><span>Accountability</span>
-      </a>
-    </nav>
-
-    <div class="sidebar-section-label">Market Analysis</div>
-    <nav>
       <a class="nav-item" data-section="bias" href="#">
         <i data-lucide="globe-2"></i><span>Bias Engine</span>
       </a>
@@ -1011,7 +1030,7 @@
       ════════════════════════════════════ -->
       <div class="section active" id="sec-daily">
         <!-- Stats Row -->
-        <div class="metric-grid">
+        <div class="metric-grid" style="grid-template-columns:repeat(3,1fr)">
           <div class="metric-card blue">
             <div class="metric-label">Net P&amp;L</div>
             <div class="metric-value blue" id="stat-pnl">$0.00</div>
@@ -1026,11 +1045,6 @@
             <div class="metric-label">R-Multiple</div>
             <div class="metric-value yellow" id="stat-r">0.00R</div>
             <div class="metric-delta">Avg per trade</div>
-          </div>
-          <div class="metric-card red">
-            <div class="metric-label">Behavioral Score</div>
-            <div class="metric-value" id="stat-beh">—</div>
-            <div class="metric-delta">Process quality</div>
           </div>
         </div>
 
@@ -1109,73 +1123,6 @@
           <button class="btn btn-primary" onclick="addTrade()"><i data-lucide="plus"></i> Add Trade</button>
         </div>
 
-        <!-- Psychology Check -->
-        <div class="card">
-          <div class="card-title"><i data-lucide="heart-pulse"></i> Intraday Psychology Check</div>
-          <div class="form-row cols-2">
-            <div class="form-group">
-              <label>Emotional State During Trading</label>
-              <div class="emotion-grid" id="emotion-grid">
-                <button class="emotion-btn confident" data-emotion="Confident" onclick="toggleEmotion(this)">😎 Confident</button>
-                <button class="emotion-btn" data-emotion="Calm" onclick="toggleEmotion(this)">🧘 Calm</button>
-                <button class="emotion-btn fear" data-emotion="Fear" onclick="toggleEmotion(this)">😨 Fear</button>
-                <button class="emotion-btn greed" data-emotion="Greed" onclick="toggleEmotion(this)">💰 Greed</button>
-                <button class="emotion-btn fear" data-emotion="Revenge" onclick="toggleEmotion(this)">😤 Revenge</button>
-                <button class="emotion-btn" data-emotion="FOMO" onclick="toggleEmotion(this)">🏃 FOMO</button>
-                <button class="emotion-btn greed" data-emotion="Overconfident" onclick="toggleEmotion(this)">🤑 Overconfident</button>
-                <button class="emotion-btn" data-emotion="Bored" onclick="toggleEmotion(this)">😑 Bored</button>
-              </div>
-            </div>
-            <div class="form-group">
-              <label>Did You Follow Your Rules?</label>
-              <select id="psych-rules">
-                <option>Yes — 100%</option>
-                <option>Mostly — minor deviations</option>
-                <option>Partially — broke some rules</option>
-                <option>No — significant rule breaks</option>
-              </select>
-              <br>
-              <label>Biggest Psychological Challenge Today</label>
-              <textarea id="psych-challenge" placeholder="e.g. Felt FOMO after missing first move, then overtraded..."></textarea>
-            </div>
-          </div>
-        </div>
-
-        <!-- Process Scorecard -->
-        <div class="card">
-          <div class="card-title"><i data-lucide="clipboard-check"></i> Process Scorecard</div>
-          <p style="font-size:12px;color:var(--text2);margin-bottom:14px;">Rate each process dimension 1–10. These scores drive your Behavioral Score metric.</p>
-          <div class="form-row cols-3" id="scorecard-grid">
-            <!-- injected by JS -->
-          </div>
-        </div>
-
-        <!-- Trade Grade Matrix -->
-        <div class="card">
-          <div class="card-title"><i data-lucide="table-2"></i> Trade Grade Matrix</div>
-          <div class="grade-matrix">
-            <table>
-              <thead>
-                <tr>
-                  <th>#</th>
-                  <th>Ticker</th>
-                  <th>Setup Quality</th>
-                  <th>Entry Execution</th>
-                  <th>Exit Execution</th>
-                  <th>Risk Management</th>
-                  <th>Mental State</th>
-                  <th>Overall Grade</th>
-                </tr>
-              </thead>
-              <tbody id="grade-matrix-body">
-                <tr>
-                  <td style="color:var(--text3);font-size:12px;" colspan="8">Add trades above to grade them here</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
         <!-- End of Day Review -->
         <div class="card">
           <div class="card-title"><i data-lucide="moon"></i> End-of-Day Review</div>
@@ -1232,533 +1179,6 @@
           <div class="ai-prompt-output" id="ai-prompt-output">Click "Generate Prompt" to build your AI analysis prompt...</div>
           <button class="btn btn-primary" onclick="generateAIPrompt()"><i data-lucide="sparkles"></i> Generate Prompt</button>
           <button class="btn" style="margin-left:8px;" onclick="copyAIPrompt()"><i data-lucide="clipboard-copy"></i> Copy to Clipboard</button>
-        </div>
-      </div>
-
-      <!-- ════════════════════════════════════
-           SECTION: WEEKLY REVIEW
-      ════════════════════════════════════ -->
-      <div class="section" id="sec-weekly">
-        <div class="section-header">
-          <div>
-            <div class="section-title">Weekly Review</div>
-            <div class="section-sub">Reflect on the full trading week</div>
-          </div>
-          <button class="btn" onclick="copySection()"><i data-lucide="clipboard-copy"></i> Copy</button>
-        </div>
-
-        <div class="metric-grid">
-          <div class="metric-card blue">
-            <div class="metric-label">Week Net P&amp;L</div>
-            <input type="number" id="wk-pnl" placeholder="0.00" style="background:transparent;border:none;color:var(--blue);font-size:22px;font-weight:800;padding:0;margin-top:4px;width:100%;" oninput="updateWeeklyStats()">
-          </div>
-          <div class="metric-card green">
-            <div class="metric-label">Trades This Week</div>
-            <input type="number" id="wk-trades" placeholder="0" style="background:transparent;border:none;color:var(--green);font-size:22px;font-weight:800;padding:0;margin-top:4px;width:100%;">
-          </div>
-          <div class="metric-card yellow">
-            <div class="metric-label">Best Day</div>
-            <input type="text" id="wk-best" placeholder="Mon $+420" style="background:transparent;border:none;color:var(--yellow);font-size:16px;font-weight:700;padding:0;margin-top:4px;width:100%;">
-          </div>
-          <div class="metric-card red">
-            <div class="metric-label">Worst Day</div>
-            <input type="text" id="wk-worst" placeholder="Tue $-180" style="background:transparent;border:none;color:var(--red);font-size:16px;font-weight:700;padding:0;margin-top:4px;width:100%;">
-          </div>
-        </div>
-
-        <!-- Day heatmap -->
-        <div class="card">
-          <div class="card-title"><i data-lucide="grid-3x3"></i> Day-by-Day Performance</div>
-          <div class="day-grid" id="week-day-grid">
-            <!-- generated by JS -->
-          </div>
-          <p style="font-size:11px;color:var(--text3);">
-            <span class="badge badge-green">Win</span>
-            <span class="badge badge-red">Loss</span>
-            <span class="badge badge-blue">Breakeven</span>
-            Click a day to toggle its result.
-          </p>
-        </div>
-
-        <div class="two-col">
-          <div class="card">
-            <div class="card-title"><i data-lucide="trending-up"></i> What Worked This Week</div>
-            <textarea id="wk-worked" placeholder="Patterns, setups, behaviors that produced results..."></textarea>
-          </div>
-          <div class="card">
-            <div class="card-title"><i data-lucide="trending-down"></i> What Didn't Work</div>
-            <textarea id="wk-didnt" placeholder="Mistakes, missed setups, behavioral failures..."></textarea>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-title"><i data-lucide="target"></i> Next Week's Focus &amp; Goals</div>
-          <div class="form-row cols-2">
-            <div class="form-group">
-              <label>Primary Focus (1 thing to improve)</label>
-              <input type="text" id="wk-focus" placeholder="e.g. Wait for confirmation before entry">
-            </div>
-            <div class="form-group">
-              <label>Weekly P&amp;L Target</label>
-              <input type="text" id="wk-target" placeholder="e.g. $500 or 3% account">
-            </div>
-          </div>
-          <div class="form-group">
-            <label>Key Themes / Patterns to Trade Next Week</label>
-            <textarea id="wk-themes" placeholder="e.g. Continuation plays after earnings, sector rotation into energy..."></textarea>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-title"><i data-lucide="bar-chart-2"></i> Weekly Behavioral Assessment</div>
-          <div class="form-row cols-3">
-            <div class="form-group">
-              <label>Discipline Score (1–10)</label>
-              <input type="number" min="1" max="10" id="wk-discipline" placeholder="8">
-            </div>
-            <div class="form-group">
-              <label>Patience Score (1–10)</label>
-              <input type="number" min="1" max="10" id="wk-patience" placeholder="7">
-            </div>
-            <div class="form-group">
-              <label>Consistency Score (1–10)</label>
-              <input type="number" min="1" max="10" id="wk-consistency" placeholder="7">
-            </div>
-          </div>
-          <div class="form-group">
-            <label>Weekly Reflection Notes</label>
-            <textarea id="wk-notes" style="min-height:120px;" placeholder="Free-form reflection on the week as a whole..."></textarea>
-          </div>
-        </div>
-      </div>
-
-      <!-- ════════════════════════════════════
-           SECTION: MONTHLY REVIEW
-      ════════════════════════════════════ -->
-      <div class="section" id="sec-monthly">
-        <div class="section-header">
-          <div>
-            <div class="section-title">Monthly Review</div>
-            <div class="section-sub">Macro-level performance analysis</div>
-          </div>
-          <button class="btn" onclick="copySection()"><i data-lucide="clipboard-copy"></i> Copy</button>
-        </div>
-
-        <div class="metric-grid">
-          <div class="metric-card blue">
-            <div class="metric-label">Monthly Net P&amp;L</div>
-            <input type="number" id="mo-pnl" placeholder="0.00" style="background:transparent;border:none;color:var(--blue);font-size:22px;font-weight:800;padding:0;margin-top:4px;width:100%;">
-          </div>
-          <div class="metric-card green">
-            <div class="metric-label">Win Rate</div>
-            <input type="text" id="mo-wr" placeholder="0%" style="background:transparent;border:none;color:var(--green);font-size:22px;font-weight:800;padding:0;margin-top:4px;width:100%;">
-          </div>
-          <div class="metric-card yellow">
-            <div class="metric-label">Total Trades</div>
-            <input type="number" id="mo-trades" placeholder="0" style="background:transparent;border:none;color:var(--yellow);font-size:22px;font-weight:800;padding:0;margin-top:4px;width:100%;">
-          </div>
-          <div class="metric-card red">
-            <div class="metric-label">Max Drawdown</div>
-            <input type="text" id="mo-dd" placeholder="$0" style="background:transparent;border:none;color:var(--red);font-size:22px;font-weight:800;padding:0;margin-top:4px;width:100%;">
-          </div>
-        </div>
-
-        <div class="two-col">
-          <div class="card">
-            <div class="card-title"><i data-lucide="pie-chart"></i> P&amp;L by Setup Type</div>
-            <table class="data-table" id="monthly-setup-table">
-              <thead><tr><th>Setup</th><th>Trades</th><th>Win%</th><th>P&amp;L</th></tr></thead>
-              <tbody>
-                <tr><td><input type="text" placeholder="Bull Flag"></td><td><input type="number" placeholder="0"></td><td><input type="text" placeholder="0%"></td><td><input type="text" placeholder="$0"></td></tr>
-                <tr><td><input type="text" placeholder="ORB"></td><td><input type="number" placeholder="0"></td><td><input type="text" placeholder="0%"></td><td><input type="text" placeholder="$0"></td></tr>
-                <tr><td><input type="text" placeholder="VWAP Reclaim"></td><td><input type="number" placeholder="0"></td><td><input type="text" placeholder="0%"></td><td><input type="text" placeholder="$0"></td></tr>
-                <tr><td><input type="text" placeholder="Add row..."></td><td><input type="number" placeholder="0"></td><td><input type="text" placeholder="0%"></td><td><input type="text" placeholder="$0"></td></tr>
-              </tbody>
-            </table>
-          </div>
-          <div class="card">
-            <div class="card-title"><i data-lucide="clock"></i> P&amp;L by Time of Day</div>
-            <table class="data-table">
-              <thead><tr><th>Period</th><th>Trades</th><th>Win%</th><th>P&amp;L</th></tr></thead>
-              <tbody>
-                <tr><td>Open (9:30–10am)</td><td><input type="number" placeholder="0"></td><td><input type="text" placeholder="0%"></td><td><input type="text" placeholder="$0"></td></tr>
-                <tr><td>Mid-Morning</td><td><input type="number" placeholder="0"></td><td><input type="text" placeholder="0%"></td><td><input type="text" placeholder="$0"></td></tr>
-                <tr><td>Lunch Chop</td><td><input type="number" placeholder="0"></td><td><input type="text" placeholder="0%"></td><td><input type="text" placeholder="$0"></td></tr>
-                <tr><td>Power Hour</td><td><input type="number" placeholder="0"></td><td><input type="text" placeholder="0%"></td><td><input type="text" placeholder="$0"></td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-title"><i data-lucide="trending-up"></i> Month's Equity Curve Notes</div>
-          <div class="form-row cols-2">
-            <div class="form-group">
-              <label>Best Week of Month</label>
-              <input type="text" id="mo-best-wk" placeholder="Week 2 — $1,200 net">
-            </div>
-            <div class="form-group">
-              <label>Worst Week of Month</label>
-              <input type="text" id="mo-worst-wk" placeholder="Week 3 — -$340 drawdown">
-            </div>
-          </div>
-          <div class="form-row cols-2">
-            <div class="form-group">
-              <label>Biggest Win</label>
-              <input type="text" id="mo-big-win" placeholder="e.g. NVDA long $+620 on Nov 5">
-            </div>
-            <div class="form-group">
-              <label>Biggest Loss (and lesson)</label>
-              <input type="text" id="mo-big-loss" placeholder="e.g. TSLA short $-280 — chased breakdown">
-            </div>
-          </div>
-        </div>
-
-        <div class="two-col">
-          <div class="card">
-            <div class="card-title"><i data-lucide="check-circle"></i> Monthly Wins (Non-Financial)</div>
-            <textarea id="mo-wins" placeholder="Behavioral wins, milestones, habits improved..." style="min-height:100px;"></textarea>
-          </div>
-          <div class="card">
-            <div class="card-title"><i data-lucide="target"></i> Next Month's Goals</div>
-            <textarea id="mo-goals" placeholder="Specific, measurable goals for next month..." style="min-height:100px;"></textarea>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-title"><i data-lucide="file-text"></i> Monthly Narrative</div>
-          <textarea id="mo-narrative" style="min-height:160px;" placeholder="Write a comprehensive narrative of the month — what themes dominated, how your psychology evolved, what you learned about yourself as a trader..."></textarea>
-        </div>
-      </div>
-
-      <!-- ════════════════════════════════════
-           SECTION: SETUP PLAYBOOK
-      ════════════════════════════════════ -->
-      <div class="section" id="sec-playbook">
-        <div class="section-header">
-          <div>
-            <div class="section-title">Setup Playbook</div>
-            <div class="section-sub">Document your edge — setups, rules, examples</div>
-          </div>
-          <button class="btn btn-primary" onclick="addSetupCard()"><i data-lucide="plus"></i> New Setup Card</button>
-        </div>
-        <div id="setup-cards-container"></div>
-      </div>
-
-      <!-- ════════════════════════════════════
-           SECTION: BEHAVIORAL TRACKER
-      ════════════════════════════════════ -->
-      <div class="section" id="sec-behavioral">
-        <div class="section-header">
-          <div>
-            <div class="section-title">Behavioral Tracker</div>
-            <div class="section-sub">Track patterns in your trading psychology over time</div>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-title"><i data-lucide="list-checks"></i> Core Behavior Metrics</div>
-          <p style="font-size:12px;color:var(--text2);margin-bottom:14px;">Rate each behavior for today (1=Poor, 10=Excellent). Track weekly trends below.</p>
-          <div style="padding:4px 0;" id="behavior-tracker-rows">
-            <!-- Injected by JS -->
-          </div>
-        </div>
-
-        <div class="two-col">
-          <div class="card">
-            <div class="card-title"><i data-lucide="trending-up"></i> Best Behavioral Streaks</div>
-            <textarea id="beh-streaks" placeholder="e.g. 5 days in a row without revenge trading (Nov 1–5)..."></textarea>
-          </div>
-          <div class="card">
-            <div class="card-title"><i data-lucide="alert-triangle"></i> Recurring Problem Patterns</div>
-            <textarea id="beh-problems" placeholder="e.g. Consistently over-trade on Mondays after weekend reading..."></textarea>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-title"><i data-lucide="git-branch"></i> Behavioral Improvement Plan</div>
-          <div class="form-row cols-2">
-            <div class="form-group">
-              <label>Top 3 Behaviors to Improve (this month)</label>
-              <textarea id="beh-improve" placeholder="1. Stop moving stops to break even too early&#10;2. Reduce overtrading in midday chop&#10;3. Follow pre-market plan consistently"></textarea>
-            </div>
-            <div class="form-group">
-              <label>Specific Action Steps</label>
-              <textarea id="beh-actions" placeholder="1. Set hard stop in platform, never manual&#10;2. No trades 11am–1pm session rule&#10;3. Review plan before every trade entry"></textarea>
-            </div>
-          </div>
-          <div class="form-group">
-            <label>Weekly Behavioral Theme</label>
-            <input type="text" id="beh-theme" placeholder="e.g. This week: patience — waiting for confirmation before entering">
-          </div>
-        </div>
-      </div>
-
-      <!-- ════════════════════════════════════
-           SECTION: RISK DASHBOARD
-      ════════════════════════════════════ -->
-      <div class="section" id="sec-risk">
-        <div class="section-header">
-          <div>
-            <div class="section-title">Risk Dashboard</div>
-            <div class="section-sub">Monitor exposure, drawdown, and position sizing</div>
-          </div>
-        </div>
-
-        <div class="metric-grid">
-          <div class="metric-card blue">
-            <div class="metric-label">Account Size</div>
-            <input type="number" id="risk-account" placeholder="25000" oninput="updateRisk()" style="background:transparent;border:none;color:var(--blue);font-size:22px;font-weight:800;padding:0;margin-top:4px;width:100%;">
-          </div>
-          <div class="metric-card green">
-            <div class="metric-label">Max Risk / Trade</div>
-            <div style="display:flex;align-items:baseline;gap:4px;margin-top:6px;">
-              <input type="number" id="risk-per-trade-pct" placeholder="1" min="0.1" max="10" step="0.1" oninput="updateRisk()" style="background:transparent;border:none;color:var(--green);font-size:22px;font-weight:800;padding:0;width:50px;">
-              <span style="color:var(--green);font-size:18px;font-weight:700;">%</span>
-            </div>
-          </div>
-          <div class="metric-card yellow">
-            <div class="metric-label">Daily Loss Limit</div>
-            <div style="display:flex;align-items:baseline;gap:4px;margin-top:6px;">
-              <input type="number" id="risk-daily-pct" placeholder="2" min="0.5" max="20" step="0.5" oninput="updateRisk()" style="background:transparent;border:none;color:var(--yellow);font-size:22px;font-weight:800;padding:0;width:50px;">
-              <span style="color:var(--yellow);font-size:18px;font-weight:700;">%</span>
-            </div>
-          </div>
-          <div class="metric-card red">
-            <div class="metric-label">Max Drawdown</div>
-            <div style="display:flex;align-items:baseline;gap:4px;margin-top:6px;">
-              <input type="number" id="risk-max-dd-pct" placeholder="10" min="1" max="50" step="0.5" oninput="updateRisk()" style="background:transparent;border:none;color:var(--red);font-size:22px;font-weight:800;padding:0;width:50px;">
-              <span style="color:var(--red);font-size:18px;font-weight:700;">%</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Calculated values -->
-        <div class="card">
-          <div class="card-title"><i data-lucide="calculator"></i> Risk Calculations</div>
-          <div class="three-col" id="risk-calcs">
-            <div style="text-align:center;padding:16px;background:var(--card2);border-radius:8px;border:1px solid var(--border);">
-              <div style="font-size:11px;color:var(--text2);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px;">$ Risk / Trade</div>
-              <div style="font-size:24px;font-weight:800;color:var(--green);" id="calc-risk-dollar">$250</div>
-            </div>
-            <div style="text-align:center;padding:16px;background:var(--card2);border-radius:8px;border:1px solid var(--border);">
-              <div style="font-size:11px;color:var(--text2);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px;">Daily Loss Limit $</div>
-              <div style="font-size:24px;font-weight:800;color:var(--yellow);" id="calc-daily-dollar">$500</div>
-            </div>
-            <div style="text-align:center;padding:16px;background:var(--card2);border-radius:8px;border:1px solid var(--border);">
-              <div style="font-size:11px;color:var(--text2);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px;">Max Drawdown $</div>
-              <div style="font-size:24px;font-weight:800;color:var(--red);" id="calc-dd-dollar">$2,500</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Drawdown Meter -->
-        <div class="card">
-          <div class="card-title"><i data-lucide="gauge"></i> Drawdown Meter</div>
-          <div class="form-row cols-2">
-            <div class="form-group">
-              <label>Current Drawdown ($)</label>
-              <input type="number" id="risk-current-dd" placeholder="0" oninput="updateDrawdownMeter()">
-            </div>
-            <div class="form-group">
-              <label>Peak Equity ($)</label>
-              <input type="number" id="risk-peak" placeholder="25000" oninput="updateDrawdownMeter()">
-            </div>
-          </div>
-          <div class="progress-label">
-            <span>Current Drawdown</span>
-            <span id="dd-meter-pct">0.0%</span>
-          </div>
-          <div class="drawdown-meter">
-            <div class="drawdown-fill" id="drawdown-fill" style="width:0%;background:var(--green);">0%</div>
-          </div>
-          <div class="drawdown-ticks">
-            <span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span>
-          </div>
-          <div id="dd-status" style="margin-top:10px;font-size:12px;color:var(--green);">✓ Within acceptable range</div>
-        </div>
-
-        <!-- Position Size Calculator -->
-        <div class="card">
-          <div class="card-title"><i data-lucide="sigma"></i> Position Size Calculator</div>
-          <div class="form-row cols-4">
-            <div class="form-group">
-              <label>Entry Price</label>
-              <input type="number" id="ps-entry" placeholder="100.00" step="0.01" oninput="calcPosition()">
-            </div>
-            <div class="form-group">
-              <label>Stop Loss Price</label>
-              <input type="number" id="ps-stop" placeholder="98.50" step="0.01" oninput="calcPosition()">
-            </div>
-            <div class="form-group">
-              <label>Target Price</label>
-              <input type="number" id="ps-target" placeholder="103.00" step="0.01" oninput="calcPosition()">
-            </div>
-            <div class="form-group">
-              <label>Risk Amount ($)</label>
-              <input type="number" id="ps-risk" placeholder="250" oninput="calcPosition()">
-            </div>
-          </div>
-          <div class="three-col" style="margin-top:8px;">
-            <div style="text-align:center;padding:14px;background:var(--card2);border-radius:8px;border:1px solid var(--border);">
-              <div style="font-size:11px;color:var(--text2);margin-bottom:4px;text-transform:uppercase;letter-spacing:0.5px;">Shares / Contracts</div>
-              <div style="font-size:22px;font-weight:800;color:var(--blue);" id="ps-shares">—</div>
-            </div>
-            <div style="text-align:center;padding:14px;background:var(--card2);border-radius:8px;border:1px solid var(--border);">
-              <div style="font-size:11px;color:var(--text2);margin-bottom:4px;text-transform:uppercase;letter-spacing:0.5px;">R/R Ratio</div>
-              <div style="font-size:22px;font-weight:800;color:var(--yellow);" id="ps-rr">—</div>
-            </div>
-            <div style="text-align:center;padding:14px;background:var(--card2);border-radius:8px;border:1px solid var(--border);">
-              <div style="font-size:11px;color:var(--text2);margin-bottom:4px;text-transform:uppercase;letter-spacing:0.5px;">Potential Reward</div>
-              <div style="font-size:22px;font-weight:800;color:var(--green);" id="ps-reward">—</div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Risk Rules -->
-        <div class="card">
-          <div class="card-title"><i data-lucide="shield"></i> Risk Management Rules</div>
-          <div id="risk-rules-list">
-            <label class="check-item">
-              <input type="checkbox"><div class="check-box"></div><span class="check-label">Never risk more than 1% of account on a single trade</span>
-            </label>
-            <label class="check-item">
-              <input type="checkbox"><div class="check-box"></div><span class="check-label">Stop trading if daily loss limit is hit</span>
-            </label>
-            <label class="check-item">
-              <input type="checkbox"><div class="check-box"></div><span class="check-label">No adding to losing positions</span>
-            </label>
-            <label class="check-item">
-              <input type="checkbox"><div class="check-box"></div><span class="check-label">Reduce size by 50% after 2 consecutive losses</span>
-            </label>
-            <label class="check-item">
-              <input type="checkbox"><div class="check-box"></div><span class="check-label">Max 3 open positions simultaneously</span>
-            </label>
-            <label class="check-item">
-              <input type="checkbox"><div class="check-box"></div><span class="check-label">Review trade before entry: setup quality must be A or B grade</span>
-            </label>
-          </div>
-        </div>
-      </div>
-
-      <!-- ════════════════════════════════════
-           SECTION: EMOTIONAL TRIGGERS MAP
-      ════════════════════════════════════ -->
-      <div class="section" id="sec-emotions">
-        <div class="section-header">
-          <div>
-            <div class="section-title">Emotional Triggers Map</div>
-            <div class="section-sub">Identify and manage emotional responses to market events</div>
-          </div>
-          <button class="btn btn-primary" onclick="addTrigger()"><i data-lucide="plus"></i> Add Trigger</button>
-        </div>
-
-        <div class="card">
-          <div class="card-title"><i data-lucide="zap"></i> Trigger — Response — Countermeasure Framework</div>
-          <p style="font-size:12px;color:var(--text2);margin-bottom:14px;">Document what triggers you, how you typically react, and what you'll do differently.</p>
-          <div id="triggers-container"></div>
-        </div>
-
-        <div class="two-col">
-          <div class="card">
-            <div class="card-title"><i data-lucide="thermometer"></i> Emotional Heat Map (Self-Rate)</div>
-            <p style="font-size:12px;color:var(--text2);margin-bottom:12px;">Rate your current emotional intensity in each area (1=low, 10=high)</p>
-            <div id="emotion-heatmap"></div>
-          </div>
-          <div class="card">
-            <div class="card-title"><i data-lucide="anchor"></i> Calming Protocols</div>
-            <textarea id="calm-protocols" style="min-height:140px;" placeholder="Document your go-to techniques for resetting emotionally:&#10;&#10;1. 4-7-8 breathing exercise (2 minutes)&#10;2. Step away from screen for 5 minutes&#10;3. Review trading rules card&#10;4. Journal the emotion before acting&#10;5. Call trading buddy / accountability partner"></textarea>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-title"><i data-lucide="book-marked"></i> Emotional Patterns Log</div>
-          <div class="form-row cols-2">
-            <div class="form-group">
-              <label>Situations Where You Trade Best</label>
-              <textarea id="em-best" placeholder="e.g. After a good night's sleep, when I've done pre-market prep, when markets are trending clearly..."></textarea>
-            </div>
-            <div class="form-group">
-              <label>Situations Where You Trade Worst</label>
-              <textarea id="em-worst" placeholder="e.g. After a big loss, when I'm rushed, when markets are choppy and I'm bored, after news spikes..."></textarea>
-            </div>
-          </div>
-          <div class="form-group">
-            <label>Your Personal Trading Mantra / Affirmation</label>
-            <input type="text" id="em-mantra" placeholder="e.g. I trade the process, not the outcome. One trade at a time. I am a disciplined, patient trader.">
-          </div>
-        </div>
-      </div>
-
-      <!-- ════════════════════════════════════
-           SECTION: ACCOUNTABILITY CHECKLIST
-      ════════════════════════════════════ -->
-      <div class="section" id="sec-checklist">
-        <div class="section-header">
-          <div>
-            <div class="section-title">Accountability Checklist</div>
-            <div class="section-sub">Daily, weekly, and monthly commitments</div>
-          </div>
-          <button class="btn" onclick="resetChecklist()"><i data-lucide="refresh-cw"></i> Reset</button>
-        </div>
-
-        <div class="three-col">
-          <div class="card">
-            <div class="card-title"><i data-lucide="sun"></i> Pre-Market (Morning)</div>
-            <div id="checklist-morning"></div>
-          </div>
-          <div class="card">
-            <div class="card-title"><i data-lucide="zap"></i> During Trading</div>
-            <div id="checklist-during"></div>
-          </div>
-          <div class="card">
-            <div class="card-title"><i data-lucide="moon"></i> Post-Market (Evening)</div>
-            <div id="checklist-evening"></div>
-          </div>
-        </div>
-
-        <div class="two-col">
-          <div class="card">
-            <div class="card-title"><i data-lucide="calendar-check"></i> Weekly Commitments</div>
-            <div id="checklist-weekly"></div>
-          </div>
-          <div class="card">
-            <div class="card-title"><i data-lucide="award"></i> Monthly Commitments</div>
-            <div id="checklist-monthly"></div>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-title"><i data-lucide="users"></i> Accountability Partner</div>
-          <div class="form-row cols-3">
-            <div class="form-group">
-              <label>Partner Name</label>
-              <input type="text" id="acc-partner" placeholder="Trading buddy name">
-            </div>
-            <div class="form-group">
-              <label>Check-in Frequency</label>
-              <select id="acc-freq">
-                <option>Daily</option>
-                <option>Weekly</option>
-                <option>Bi-weekly</option>
-                <option>Monthly</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label>Next Check-in Date</label>
-              <input type="date" id="acc-date">
-            </div>
-          </div>
-          <div class="form-group">
-            <label>Commitment Statement (sign off on this)</label>
-            <textarea id="acc-commitment" placeholder="I commit to following my trading plan, respecting my risk limits, and journaling every trading day. I will be honest about my results and hold myself accountable to continuous improvement..."></textarea>
-          </div>
-          <div style="margin-top:12px;">
-            <button class="btn btn-primary" onclick="signCommitment()"><i data-lucide="pen-line"></i> Sign &amp; Lock Commitment</button>
-          </div>
-          <div id="commitment-signed" style="display:none;margin-top:12px;padding:10px;background:rgba(63,185,80,0.1);border:1px solid var(--green);border-radius:6px;font-size:12px;color:var(--green);">
-            ✓ Commitment signed and locked.
-          </div>
         </div>
       </div>
 
@@ -2168,6 +1588,12 @@
   <span id="toast-msg">Copied to clipboard!</span>
 </div>
 
+<!-- Media Lightbox -->
+<div id="media-lightbox" onclick="closeLightbox()">
+  <button id="media-lightbox-close" onclick="closeLightbox()">✕</button>
+  <div id="media-lightbox-inner"></div>
+</div>
+
 <script>
 // ══════════════════════════════════════════
 // INIT
@@ -2175,23 +1601,15 @@
 document.addEventListener('DOMContentLoaded', () => {
   lucide.createIcons();
   setTodayDate();
-  initScorecard();
-  initBehaviorTracker();
-  initChecklists();
-  initSetupCards();
-  initTriggers();
-  initEmotionHeatmap();
-  initWeekGrid();
   addTrade();          // start with one empty trade
-  updateRisk();
   loadFromStorage();
   updateStats();
-  updateDrawdownMeter();
   loadApiKey();          // restore saved API key
   loadAutoRunSettings(); // restore auto-run config
   loadRefreshInterval(); // restore refresh interval
   startBrisbaneClock();  // start Brisbane time clock
   checkAutoSchedule();   // check immediately on load
+  restoreMediaForTrades();
   lucide.createIcons(); // re-run after dynamic content
 });
 
@@ -2315,16 +1733,6 @@ function updateStats() {
   document.getElementById('stat-wr-sub').textContent = wins + 'W / ' + losses + 'L';
   document.getElementById('stat-r').textContent = (avgR >= 0 ? '+' : '') + avgR + 'R';
 
-  // Behavioral score
-  let scoreTotal = 0, scoreCount = 0;
-  scorecardItems.forEach(item => {
-    const v = parseFloat(document.getElementById(item.id)?.value);
-    if (!isNaN(v)) { scoreTotal += v; scoreCount++; }
-  });
-  const behScore = scoreCount > 0 ? (scoreTotal / scoreCount).toFixed(1) : '—';
-  const behEl = document.getElementById('stat-beh');
-  behEl.textContent = behScore;
-  behEl.className = 'metric-value ' + (behScore >= 7 ? 'green' : behScore >= 4 ? 'yellow' : 'red');
 }
 
 // ══════════════════════════════════════════
@@ -2335,19 +1743,21 @@ let tradeCount = 0;
 function addTrade() {
   tradeCount++;
   const n = tradeCount;
+  const tid = 'tm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
   const container = document.getElementById('trade-log-container');
   const card = document.createElement('div');
   card.className = 'trade-card';
   card.id = 'trade-' + n;
+  card.dataset.tid = tid;
   card.innerHTML = `
     <div class="trade-card-header">
       <span class="trade-card-num">TRADE #${n}</span>
-      <button class="remove-btn" onclick="removeTrade(${n})"><i data-lucide="x"></i></button>
+      <button class="remove-btn" onclick="removeTrade(${n}, '${tid}')"><i data-lucide="x"></i></button>
     </div>
     <div class="form-row cols-4">
       <div class="form-group">
         <label>Ticker / Symbol</label>
-        <input type="text" class="trade-ticker" placeholder="AAPL" oninput="syncGradeMatrix()">
+        <input type="text" class="trade-ticker" placeholder="AAPL">
       </div>
       <div class="form-group">
         <label>Direction</label>
@@ -2407,17 +1817,25 @@ function addTrade() {
     <div class="form-group">
       <label>Trade Notes</label>
       <input type="text" class="trade-notes" placeholder="Entry reason, what happened, what you learned...">
+    </div>
+    <div class="media-section">
+      <div class="media-section-label">Screenshots &amp; Videos</div>
+      <div class="media-grid" id="media-grid-${tid}"></div>
+      <label class="media-upload-btn">
+        <i data-lucide="image-plus"></i> Add Photos / Videos
+        <input type="file" accept="image/*,video/*" multiple style="display:none;" onchange="handleMediaUpload(event,'${tid}')">
+      </label>
     </div>`;
   container.appendChild(card);
-  syncGradeMatrix();
+  updateStats();
   setTimeout(() => lucide.createIcons(), 50);
 }
 
-function removeTrade(n) {
+function removeTrade(n, tid) {
   const el = document.getElementById('trade-' + n);
   if (el) el.remove();
+  if (tid) deleteAllMediaForTrade(tid);
   updateStats();
-  syncGradeMatrix();
 }
 
 // ══════════════════════════════════════════
@@ -3006,14 +2424,7 @@ function loadFromStorage() {
       if (el.type === 'checkbox') el.checked = val;
       else el.value = val;
     });
-    // Refresh score bars
-    scorecardItems.forEach(item => {
-      const el = document.getElementById(item.id);
-      if (el && el.value) updateScoreBar(el);
-    });
     updateStats();
-    updateRisk();
-    updateDrawdownMeter();
   } catch(e) {}
 }
 
@@ -4180,7 +3591,6 @@ function importMT5Trades() {
   mt5ParsedTrades.forEach(trade => addTradeFromMT5(trade));
 
   updateStats();
-  syncGradeMatrix();
   closeMT5Modal();
 
   // Reset for next import
@@ -4205,6 +3615,8 @@ function addTradeFromMT5(trade) {
   const card = document.createElement('div');
   card.className = 'trade-card';
   card.id = 'trade-' + n;
+  const tid = 'tm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+  card.dataset.tid = tid;
 
   const dirLabel = trade.direction === 'LONG' ? 'Long' : 'Short';
   const notes = [
@@ -4217,12 +3629,12 @@ function addTradeFromMT5(trade) {
   card.innerHTML = `
     <div class="trade-card-header">
       <span class="trade-card-num">TRADE #${n} <span style="margin-left:6px;font-size:10px;background:rgba(88,166,255,0.15);color:var(--blue);padding:1px 7px;border-radius:10px;font-weight:600;">MT5</span></span>
-      <button class="remove-btn" onclick="removeTrade(${n})"><i data-lucide="x"></i></button>
+      <button class="remove-btn" onclick="removeTrade(${n},'${tid}')"><i data-lucide="x"></i></button>
     </div>
     <div class="form-row cols-4">
       <div class="form-group">
         <label>Ticker / Symbol</label>
-        <input type="text" class="trade-ticker" value="${trade.symbol}" oninput="syncGradeMatrix()">
+        <input type="text" class="trade-ticker" value="${trade.symbol}">
       </div>
       <div class="form-group">
         <label>Direction</label>
@@ -4282,11 +3694,115 @@ function addTradeFromMT5(trade) {
     <div class="form-group">
       <label>Trade Notes (MT5 auto-imported)</label>
       <input type="text" class="trade-notes" value="${notes}" placeholder="Add your analysis, what you saw, what you learned...">
+    </div>
+    <div class="media-section">
+      <div class="media-section-label">Screenshots &amp; Videos</div>
+      <div class="media-grid" id="media-grid-${tid}"></div>
+      <label class="media-upload-btn">
+        <i data-lucide="image-plus"></i> Add Photos / Videos
+        <input type="file" accept="image/*,video/*" multiple style="display:none;" onchange="handleMediaUpload(event,'${tid}')">
+      </label>
     </div>`;
 
   container.appendChild(card);
+  updateStats();
   setTimeout(() => lucide.createIcons(), 30);
 }
+
+// ══════════════════════════════════════════
+// MEDIA ATTACHMENTS (IndexedDB)
+// ══════════════════════════════════════════
+let mediaDB = null;
+
+function initMediaDB() {
+  return new Promise((resolve, reject) => {
+    if (mediaDB) { resolve(mediaDB); return; }
+    const req = indexedDB.open('TradeJournalMedia', 1);
+    req.onupgradeneeded = e => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains('media')) {
+        const store = db.createObjectStore('media', { keyPath: 'id', autoIncrement: true });
+        store.createIndex('tid', 'tid', { unique: false });
+      }
+    };
+    req.onsuccess = e => { mediaDB = e.target.result; resolve(mediaDB); };
+    req.onerror   = () => reject(req.error);
+  });
+}
+
+async function handleMediaUpload(event, tid) {
+  const files = Array.from(event.target.files);
+  if (!files.length) return;
+  const db = await initMediaDB();
+  for (const file of files) {
+    const blob = file;
+    const record = { tid, name: file.name, type: file.type, blob };
+    await new Promise((res, rej) => {
+      const tx = db.transaction('media', 'readwrite');
+      const req = tx.objectStore('media').add(record);
+      req.onsuccess = () => { renderMediaThumb(tid, req.result, blob, file.type, file.name); res(); };
+      req.onerror   = rej;
+    });
+  }
+  event.target.value = '';
+}
+
+function renderMediaThumb(tid, id, blob, mimeType, name) {
+  const grid = document.getElementById('media-grid-' + tid);
+  if (!grid) return;
+  const url  = URL.createObjectURL(blob);
+  const isVid = mimeType.startsWith('video/');
+  const thumb = document.createElement('div');
+  thumb.className = 'media-thumb';
+  thumb.dataset.mid = id;
+  thumb.innerHTML = isVid
+    ? `<video src="${url}" muted preload="metadata"></video><span class="media-type-badge">VIDEO</span>`
+    : `<img src="${url}" alt="${name}" loading="lazy">`;
+  thumb.innerHTML += `<button class="media-thumb-del" title="Delete" onclick="deleteMedia(${id},'${tid}',this.closest('.media-thumb'))">✕</button>`;
+  thumb.querySelector(isVid ? 'video' : 'img').addEventListener('click', () => openLightbox(url, isVid));
+  grid.appendChild(thumb);
+}
+
+async function deleteMedia(id, tid, thumbEl) {
+  const db = await initMediaDB();
+  const tx = db.transaction('media', 'readwrite');
+  tx.objectStore('media').delete(id);
+  thumbEl.remove();
+}
+
+async function deleteAllMediaForTrade(tid) {
+  const db = await initMediaDB();
+  const tx = db.transaction('media', 'readwrite');
+  const store = tx.objectStore('media');
+  const idx = store.index('tid');
+  const req = idx.getAllKeys(IDBKeyRange.only(tid));
+  req.onsuccess = () => req.result.forEach(k => store.delete(k));
+}
+
+async function restoreMediaForTrades() {
+  const db = await initMediaDB();
+  const tx = db.transaction('media', 'readonly');
+  const all = await new Promise(res => {
+    const req = tx.objectStore('media').getAll();
+    req.onsuccess = () => res(req.result);
+  });
+  all.forEach(rec => renderMediaThumb(rec.tid, rec.id, rec.blob, rec.type, rec.name));
+}
+
+function openLightbox(url, isVideo) {
+  const inner = document.getElementById('media-lightbox-inner');
+  inner.innerHTML = isVideo
+    ? `<video src="${url}" controls autoplay style="max-width:94vw;max-height:92vh;border-radius:8px;"></video>`
+    : `<img src="${url}" style="max-width:94vw;max-height:92vh;border-radius:8px;object-fit:contain;">`;
+  document.getElementById('media-lightbox').classList.add('open');
+}
+
+function closeLightbox() {
+  document.getElementById('media-lightbox').classList.remove('open');
+  document.getElementById('media-lightbox-inner').innerHTML = '';
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
 
 // ══════════════════════════════════════════
 // TOAST
